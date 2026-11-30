@@ -36,7 +36,7 @@ All sessions share one laptop. On 2026-11-19 it hit load 120 on 16 cores and Doc
 - Fixes go to `goddtriffin/admit`.
 - For heavy work it cannot wrap (an Xcode GUI build), check `uptime` first and wait while the load is above
   twice the number of cores.
-- Quit idle simulators, browsers and dev servers you started.
+- Shut down simulators and emulators whenever nothing is using them, including another session's idle ones. Quit browsers and dev servers you started.
 
 ## Disk space
 
