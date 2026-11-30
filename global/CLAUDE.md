@@ -23,10 +23,9 @@ All sessions share one laptop. On 2026-11-19 it hit load 120 on 16 cores and Doc
 - Admit the heavy step, not the gate. Heavy means cargo build, test or clippy, xcodebuild, gradle, Playwright or UI
   checks, docker build, benches. Wrapping a whole `make` target makes one long reservation that starves other
   sessions (a gate once waited 2h19m behind whole-gate admits).
-- In a repo whose Makefile admits its own heavy steps, run the targets directly: `make test`,
-  `make lint test-changed`. Never `admit make ...`.
+- A Makefile that runs heavy work prefixes each such command with `$(ADMIT)` (`admit` when installed, else empty).
+  In such a repo run the targets directly (`make test`, `make lint test-changed`), never `admit make ...`.
 - Elsewhere, wrap each bare heavy command: `admit cargo test`, `admit xcodebuild ...`, `admit ./gradlew ...`.
-- A Makefile that runs heavy work prefixes each such command with `$(ADMIT)`: `admit` when installed, else empty.
 - Never wrap servers, watchers or dev servers (`make dev`); only finite builds, tests and lint.
 - Flags: `admit [--cpu N] [--mem SIZE] [--vram SIZE] [--disk SIZE] [--timeout DURATION] [--] cmd`. Give `--cpu` and
   `--mem` when the job needs more than the defaults. Flags are hints; `--force-*` reserves exactly.
