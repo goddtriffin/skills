@@ -20,10 +20,14 @@ Several Claude sessions work in the same checkouts and Docker at once. Touch onl
 ### Heavy jobs share the machine (Todd, 2026-11-19)
 
 All sessions share one laptop. On 2026-11-19 it hit load 120 on 16 cores and Docker and background jobs died.
-- Run every heavy command through `admit` (Rust, crate `admit`): `admit cargo test`,
-  `admit make test`, `admit xcodebuild ...`. Heavy means cargo build, test or clippy, xcodebuild, gradle,
-  Playwright or UI checks, docker build, benches.
-- Never wrap long-running servers (`make dev`, dev servers, watchers) in `admit`; only finite builds, tests and lint.
+- Admit the heavy step, not the gate. Heavy means cargo build, test or clippy, xcodebuild, gradle, Playwright or UI
+  checks, docker build, benches. Wrapping a whole `make` target makes one long reservation that starves other
+  sessions (a gate once waited 2h19m behind whole-gate admits).
+- In a repo whose Makefile admits its own heavy steps, run the targets directly: `make test`,
+  `make lint test-changed`. Never `admit make ...`.
+- Elsewhere, wrap each bare heavy command: `admit cargo test`, `admit xcodebuild ...`, `admit ./gradlew ...`.
+- A Makefile that runs heavy work prefixes each such command with `$(ADMIT)`: `admit` when installed, else empty.
+- Never wrap servers, watchers or dev servers (`make dev`); only finite builds, tests and lint.
 - Flags: `admit [--cpu N] [--mem SIZE] [--vram SIZE] [--disk SIZE] [--timeout DURATION] [--] cmd`. Give `--cpu` and
   `--mem` when the job needs more than the defaults. Flags are hints; `--force-*` reserves exactly.
 - `admit why <cmd>` explains a wait.
