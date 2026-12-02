@@ -8,6 +8,9 @@ Several Claude sessions work in the same checkouts and Docker at once. Touch onl
 
 - A repo with uncommitted or untracked changes may have an agent in it: leave it alone, branches included.
   Never touch another session's worktree.
+- Never kill processes by name or pattern (`pkill -f`, `killall`): another session may own a match. Stop only
+  the PIDs you started. Never stop, remove or recreate a shared container (a shared test DB); start your own
+  throwaway one (`--rm`, unique name, own port, `--label repo=<repo>`) and remove it after.
 - Clean up what you made once you are completely done with it (PR merged or closed, build shipped):
   branches (local and remote), worktrees, scratch files, background processes, and images (through the
   repo's `make docker-clean`).
@@ -32,7 +35,7 @@ All sessions share one laptop. On 2026-11-19 it hit load 120 on 16 cores and Doc
 - `admit why <cmd>` explains a wait.
 - `admit status` shows running jobs and current CPU, memory and load.
 - `admit history --since 2h|1d|7d` shows past jobs, waits and idle-while-waiting time (`--html PATH` for charts).
-- It admits a job while CPU is under about 94% and memory is free, with no job cap. Load1 over 2x cores blocks only
+- It admits a job while CPU is under about 90% and memory is free (a 10% buffer for jobs that grow; Todd 2026-12-02), with no job cap. Load1 over 2x cores blocks only
   if CPU is at least 90% or load is rising (load1 > 1.1x load5); 4x cores always blocks; memory pressure blocks.
   Cold and docker jobs stagger 10 s apart. Each run prints stats. Details: the README in `goddtriffin/admit`.
 - Install (latest, never pinned here): `cargo install --locked --root ~/.local/share/admit admit && ln -sfn ~/.local/share/admit/bin/admit ~/.local/bin/admit`.
